@@ -1,0 +1,7 @@
+data/
+models/random_forest.pkl
+models/logistic_regression.pkl
+__pycache__/
+*.pyc
+.env
+.claude/

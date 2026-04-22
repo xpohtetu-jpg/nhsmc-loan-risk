@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Loan Default Risk Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <h1>Loan Default Risk Analyzer</h1>
+      <p>Answer a few questions about your finances and we'll estimate your likelihood of being approved — and what you can do to improve your chances.</p>
+    </div>
+  </header>
+
+  <main>
+    <form method="POST" action="/">
+      <div class="form-grid">
+
+        <!-- ── About the Loan ─────────────────────────────── -->
+        <div class="field">
+          <label>How much do you want to borrow? ($)</label>
+          <input type="number" name="loan_amnt" placeholder="e.g. 10000" min="500" required />
+        </div>
+
+        <div class="field">
+          <label>What is this loan for?</label>
+          <select name="purpose" required>
+            <option value="" disabled selected>Select a purpose...</option>
+            <option value="debt_consolidation">Paying off other debts</option>
+            <option value="credit_card">Paying off a credit card</option>
+            <option value="home_improvement">Home improvement</option>
+            <option value="major_purchase">A large purchase</option>
+            <option value="car">A car</option>
+            <option value="medical">Medical expenses</option>
+            <option value="small_business">Starting or running a business</option>
+            <option value="educational">Education</option>
+            <option value="moving">Moving</option>
+            <option value="vacation">Vacation</option>
+            <option value="wedding">Wedding</option>
+            <option value="house">Buying a house</option>
+            <option value="renewable_energy">Renewable energy (e.g. solar panels)</option>
+            <option value="other">Something else</option>
+          </select>
+        </div>
+
+        <!-- ── Your Finances ──────────────────────────────── -->
+        <div class="field">
+          <label>What is your yearly income before taxes? ($)</label>
+          <input type="number" name="annual_inc" placeholder="e.g. 55000" min="0" required />
+        </div>
+
+        <div class="field">
+          <label>How much do you pay toward debts each month? ($)</label>
+          <span class="hint">Include rent/mortgage, car payments, credit cards, student loans, etc.</span>
+          <input type="number" name="monthly_debt" placeholder="e.g. 1200" min="0" required />
+        </div>
+
+        <div class="field">
+          <label>How long have you been at your current job?</label>
+          <select name="emp_length" required>
+            <option value="unknown">Not currently employed</option>
+            <option value="0">Less than 1 year</option>
+            <option value="1">1 year</option>
+            <option value="2">2 years</option>
+            <option value="3">3 years</option>
+            <option value="4">4 years</option>
+            <option value="5">5 years</option>
+            <option value="6">6 years</option>
+            <option value="7">7 years</option>
+            <option value="8">8 years</option>
+            <option value="9">9 years</option>
+            <option value="10">10 or more years</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>What is your living situation?</label>
+          <select name="home_ownership" required>
+            <option value="" disabled selected>Select your living situation...</option>
+            <option value="RENT">I rent</option>
+            <option value="MORTGAGE">I have a mortgage</option>
+            <option value="OWN">I own my home outright</option>
+            <option value="NONE">I don't pay rent or a mortgage</option>
+            <option value="OTHER">Other</option>
+            <option value="ANY">Prefer not to say</option>
+          </select>
+        </div>
+
+        <!-- ── Your Credit Profile ────────────────────────── -->
+        <div class="field">
+          <label>How many years have you had any credit?</label>
+          <span class="hint">Count from your oldest credit card, loan, or any account — even one that's now closed. If you're not sure, check your free credit report at AnnualCreditReport.com.</span>
+          <input type="number" name="credit_history_years" placeholder="e.g. 8" min="0" required />
+        </div>
+
+        <div class="field">
+          <label>How many open credit accounts do you currently have?</label>
+          <span class="hint">Count all active credit cards, car loans, student loans, and other open lines of credit.</span>
+          <input type="number" name="open_acc" placeholder="e.g. 5" min="0" required />
+        </div>
+
+        <div class="field">
+          <label>Have you had any serious credit problems in the past?</label>
+          <span class="hint">Count bankruptcies, accounts sent to collections, or payments that were 90+ days late and officially reported. Enter 0 if none.</span>
+          <input type="number" name="pub_rec" placeholder="e.g. 0" min="0" required />
+        </div>
+
+        <div class="field">
+          <label>What percentage of your total credit card limit are you currently using? (%)</label>
+          <span class="hint">Add up all your credit card balances, divide by your total credit limit across all cards, and multiply by 100. For example: $3,000 balance ÷ $10,000 limit = 30%. Your bank app or credit report will show this as "credit utilization."</span>
+          <input type="number" name="revol_util" placeholder="e.g. 35" min="0" max="100" step="0.1" required />
+        </div>
+
+        <!-- ── Recommended: Additional Credit Details ─────── -->
+        <div class="form-section-header">
+          <h3>Additional Details</h3>
+          <p>Optional but recommended — these improve accuracy. Leave blank if you don't know them.</p>
+        </div>
+
+        <div class="field recommended-field">
+          <label>How many times were you 30+ days late on a payment in the last 2 years? <span class="recommended-tag">Recommended</span></label>
+          <span class="hint">This is different from just forgetting a payment once — it means the late payment was officially reported to a credit bureau. A single reported delinquency can significantly raise lender concern. Check your credit report to find the exact number, or enter 0 if you've had no late payments.</span>
+          <input type="number" name="delinq_2yrs" placeholder="e.g. 0" min="0" />
+        </div>
+
+        <div class="field recommended-field">
+          <label>How many times have you applied for new credit in the last 6 months? <span class="recommended-tag">Recommended</span></label>
+          <span class="hint">Each time you apply for a credit card, loan, or line of credit, the lender does a "hard inquiry" on your credit — which shows up on your report and can slightly lower your score. Multiple recent inquiries suggest you may be in financial need. Check your credit report's "inquiries" section for an accurate count.</span>
+          <input type="number" name="inq_last_6mths" placeholder="e.g. 1" min="0" />
+        </div>
+
+        <div class="field recommended-field">
+          <label>How many total credit accounts have you ever had? <span class="recommended-tag">Recommended</span></label>
+          <span class="hint">Count every credit card, loan, or line of credit you've ever had — both open ones and ones you've already paid off and closed. For example, if you currently have 3 open cards and a car loan you paid off last year, enter 4. Your full credit report lists all accounts.</span>
+          <input type="number" name="total_acc" placeholder="e.g. 12" min="0" />
+        </div>
+
+        <div class="field recommended-field">
+          <label>How many mortgage accounts do you have or have had? <span class="recommended-tag">Recommended</span></label>
+          <span class="hint">A mortgage is a home loan. Count any current mortgage (e.g., you're still paying it off) and any past ones (e.g., you owned and sold a home). If you've never had a home loan, enter 0. Having a mortgage history signals you can handle large, long-term debt responsibly.</span>
+          <input type="number" name="mort_acc" placeholder="e.g. 0" min="0" />
+        </div>
+
+        <!-- ── Optional: Lender Context ───────────────────── -->
+        <div class="form-section-header">
+          <h3>Lender Context</h3>
+          <p>Optional — used to personalize suggestions, not the risk score itself.</p>
+        </div>
+
+        <div class="field optional-field">
+          <label>What is your credit score? <span class="optional-tag">Optional</span></label>
+          <span class="hint">A number from 300 to 850 that summarizes how reliably you've repaid debt. Check it for free on Credit Karma or your bank's mobile app. <strong>Leave blank if you don't know.</strong></span>
+          <input type="number" name="credit_score" placeholder="e.g. 680" min="300" max="850" />
+        </div>
+
+        <div class="field optional-field">
+          <label>What interest rate are you being offered? (%) <span class="optional-tag">Optional</span></label>
+          <span class="hint">The yearly percentage the lender charges to borrow — for example, 12.5%. You'd find this on a loan offer or pre-approval letter. <strong>Leave blank if you don't have an offer yet.</strong></span>
+          <input type="number" name="int_rate" placeholder="e.g. 12.5" min="0" max="100" step="0.01" />
+        </div>
+
+      </div>
+
+      <div class="submit-row">
+        <button type="submit">Analyze My Risk</button>
+      </div>
+    </form>
+
+    {% if result %}
+    <section class="results">
+
+      <div class="risk-summary" style="border-color: {{ result.color }};">
+        <div class="prob-block">
+          <span class="prob-number" style="color: {{ result.color }};">{{ result.probability }}%</span>
+          <span class="prob-label">Estimated Default Probability</span>
+        </div>
+        <div class="tier-block">
+          <span class="tier-badge" style="background: {{ result.color }};">{{ result.tier }} Risk</span>
+        </div>
+      </div>
+
+      <div class="results-grid">
+
+        <div class="card">
+          <h2>Top Factors Driving This Decision</h2>
+          <ul class="factors-list">
+            {% for f in result.factors %}
+            <li class="factor {{ 'bad' if f.shap > 0 else 'good' }}">
+              <span class="factor-label">{{ f.label }}</span>
+              <span class="factor-tag">{{ 'Increases risk' if f.shap > 0 else 'Reduces risk' }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>What You Can Do</h2>
+          {% if result.suggestions %}
+          <ul class="suggestions-list">
+            {% for s in result.suggestions %}
+            <li>{{ s }}</li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="no-suggestions">Your profile looks strong. Keep maintaining good financial habits.</p>
+          {% endif %}
+        </div>
+
+      </div>
+    </section>
+    {% endif %}
+
+  </main>
+
+  <footer>
+    <p>Built with LendingClub historical data &mdash; NHSMC Internship Project</p>
+  </footer>
+
+</body>
+</html>
