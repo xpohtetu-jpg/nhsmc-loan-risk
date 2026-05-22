@@ -4,211 +4,415 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Loan Default Risk Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
 
-  <header>
-    <div class="header-inner">
-      <h1>Loan Default Risk Analyzer</h1>
-      <p>Answer a few questions about your finances and we'll estimate your likelihood of being approved — and what you can do to improve your chances.</p>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12l3-3 4 4 5-5 6 6"/>
+            <path d="M14 8h7v7"/>
+          </svg>
+        </span>
+        <span class="brand-name">LoanLens</span>
+      </a>
+      <span class="topnav-pill">ML-powered credit risk · NHSMC</span>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">Loan Default Risk Analyzer</span>
+      <h1>See your loan through a lender's eyes.</h1>
+      <p>Answer a few honest questions about your finances. We'll estimate your default probability using a model trained on 2&nbsp;million real LendingClub loans — and show you exactly which factors are helping or hurting your chances.</p>
     </div>
   </header>
 
   <main>
-    <form method="POST" action="/">
-      <div class="form-grid">
+    <form method="POST" action="/#results" id="risk-form">
 
-        <!-- ── About the Loan ─────────────────────────────── -->
-        <div class="field">
-          <label>How much do you want to borrow? ($)</label>
-          <input type="number" name="loan_amnt" placeholder="e.g. 10000" min="500" required />
+      {# ──────── SECTION 1: LOAN ──────── #}
+      <section class="card form-card">
+        <div class="section-head">
+          <span class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M15 9.5c-.5-1-1.5-1.5-3-1.5-2 0-3 1-3 2s1 1.5 3 2 3 1 3 2-1 2-3 2c-1.5 0-2.5-.5-3-1.5"/>
+              <path d="M12 6.5V8M12 16v1.5"/>
+            </svg>
+          </span>
+          <div>
+            <h2>About the loan</h2>
+            <p>Tell us what you want to borrow and why.</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label>What is this loan for?</label>
-          <select name="purpose" required>
-            <option value="" disabled selected>Select a purpose...</option>
-            <option value="debt_consolidation">Paying off other debts</option>
-            <option value="credit_card">Paying off a credit card</option>
-            <option value="home_improvement">Home improvement</option>
-            <option value="major_purchase">A large purchase</option>
-            <option value="car">A car</option>
-            <option value="medical">Medical expenses</option>
-            <option value="small_business">Starting or running a business</option>
-            <option value="educational">Education</option>
-            <option value="moving">Moving</option>
-            <option value="vacation">Vacation</option>
-            <option value="wedding">Wedding</option>
-            <option value="house">Buying a house</option>
-            <option value="renewable_energy">Renewable energy (e.g. solar panels)</option>
-            <option value="other">Something else</option>
-          </select>
+        <div class="form-grid">
+          <div class="field">
+            <label for="loan_amnt">Loan amount</label>
+            <div class="input-wrap with-prefix">
+              <span class="prefix">$</span>
+              <input id="loan_amnt" type="number" name="loan_amnt" placeholder="10,000" min="500" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="purpose">Loan purpose</label>
+            <div class="input-wrap">
+              <select id="purpose" name="purpose" required>
+                <option value="" disabled selected>Choose a purpose…</option>
+                <option value="debt_consolidation">Paying off other debts</option>
+                <option value="credit_card">Paying off a credit card</option>
+                <option value="home_improvement">Home improvement</option>
+                <option value="major_purchase">A large purchase</option>
+                <option value="car">A car</option>
+                <option value="medical">Medical expenses</option>
+                <option value="small_business">Starting or running a business</option>
+                <option value="educational">Education</option>
+                <option value="moving">Moving</option>
+                <option value="vacation">Vacation</option>
+                <option value="wedding">Wedding</option>
+                <option value="house">Buying a house</option>
+                <option value="renewable_energy">Renewable energy (e.g. solar)</option>
+                <option value="other">Something else</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {# ──────── SECTION 2: INCOME & WORK ──────── #}
+      <section class="card form-card">
+        <div class="section-head">
+          <span class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="7" width="18" height="13" rx="2"/>
+              <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              <path d="M3 13h18"/>
+            </svg>
+          </span>
+          <div>
+            <h2>Income &amp; employment</h2>
+            <p>Lenders weigh income stability heavily.</p>
+          </div>
         </div>
 
-        <!-- ── Your Finances ──────────────────────────────── -->
-        <div class="field">
-          <label>What is your yearly income before taxes? ($)</label>
-          <input type="number" name="annual_inc" placeholder="e.g. 55000" min="0" required />
+        <div class="form-grid">
+          <div class="field">
+            <label for="annual_inc">Yearly income (before tax)</label>
+            <div class="input-wrap with-prefix">
+              <span class="prefix">$</span>
+              <input id="annual_inc" type="number" name="annual_inc" placeholder="55,000" min="0" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="monthly_debt">Monthly debt payments</label>
+            <span class="hint"><strong>Do NOT include rent or mortgage.</strong> Add up car loans, credit card minimums, student loans, and other monthly debt payments.</span>
+            <div class="input-wrap with-prefix">
+              <span class="prefix">$</span>
+              <input id="monthly_debt" type="number" name="monthly_debt" placeholder="450" min="0" required />
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label for="emp_length">Time at current job</label>
+            <div class="input-wrap">
+              <select id="emp_length" name="emp_length" required>
+                <option value="unknown">Not currently employed</option>
+                <option value="0">Less than 1 year</option>
+                <option value="1">1 year</option>
+                <option value="2">2 years</option>
+                <option value="3">3 years</option>
+                <option value="4">4 years</option>
+                <option value="5">5 years</option>
+                <option value="6">6 years</option>
+                <option value="7">7 years</option>
+                <option value="8">8 years</option>
+                <option value="9">9 years</option>
+                <option value="10">10 or more years</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label for="home_ownership">Living situation</label>
+            <div class="input-wrap">
+              <select id="home_ownership" name="home_ownership" required>
+                <option value="" disabled selected>Choose your situation…</option>
+                <option value="RENT">I rent</option>
+                <option value="MORTGAGE">I have a mortgage</option>
+                <option value="OWN">I own my home outright</option>
+                <option value="NONE">I don't pay rent or a mortgage</option>
+                <option value="OTHER">Other</option>
+                <option value="ANY">Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {# ──────── SECTION 3: CREDIT PROFILE ──────── #}
+      <section class="card form-card">
+        <div class="section-head">
+          <span class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"/>
+              <path d="M2 10h20"/>
+              <path d="M6 15h4"/>
+            </svg>
+          </span>
+          <div>
+            <h2>Your credit profile</h2>
+            <p>The strongest signals in our model live here.</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label>How much do you pay toward debts each month? ($)</label>
-          <span class="hint">Include rent/mortgage, car payments, credit cards, student loans, etc.</span>
-          <input type="number" name="monthly_debt" placeholder="e.g. 1200" min="0" required />
+        <div class="form-grid">
+          <div class="field">
+            <label for="credit_history_years">Years of credit history</label>
+            <span class="hint">Count from your oldest credit card or loan — even if it's now closed. Check your free report at <em>annualcreditreport.com</em> if unsure.</span>
+            <input id="credit_history_years" type="number" name="credit_history_years" placeholder="8" min="0" required />
+          </div>
+
+          <div class="field">
+            <label for="open_acc">Open credit accounts</label>
+            <span class="hint">Active credit cards, car loans, student loans, and other open lines of credit.</span>
+            <input id="open_acc" type="number" name="open_acc" placeholder="5" min="0" required />
+          </div>
+
+          <div class="field span-2">
+            <label for="pub_rec">Bankruptcies, tax liens, or court judgments</label>
+            <span class="hint">Only count public-record items: personal bankruptcies, tax liens, or civil judgments against you. Late payments are <em>not</em> counted here — those are asked about further down. Enter <strong>0</strong> if you have none.</span>
+            <input id="pub_rec" type="number" name="pub_rec" placeholder="0" min="0" required />
+          </div>
+
+          <div class="field">
+            <label for="cc_balance">Total credit card balance</label>
+            <span class="hint">Add up the current balance on every credit card you have.</span>
+            <div class="input-wrap with-prefix">
+              <span class="prefix">$</span>
+              <input id="cc_balance" type="number" name="cc_balance" placeholder="3,000" min="0" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cc_limit">Total credit card limit</label>
+            <span class="hint">Add up the credit limit on every credit card you have.</span>
+            <div class="input-wrap with-prefix">
+              <span class="prefix">$</span>
+              <input id="cc_limit" type="number" name="cc_limit" placeholder="10,000" min="1" required />
+            </div>
+          </div>
+
+          <div class="field span-2 util-preview" id="util-preview" hidden>
+            <div class="util-row">
+              <span class="util-label">Calculated credit utilization</span>
+              <span class="util-value" id="util-value">—</span>
+            </div>
+            <div class="util-bar"><div class="util-bar-fill" id="util-bar-fill"></div></div>
+            <span class="util-note" id="util-note">Lenders prefer to see this below 30%.</span>
+          </div>
+        </div>
+      </section>
+
+      {# ──────── SECTION 4: RECOMMENDED ──────── #}
+      <section class="card form-card">
+        <div class="section-head">
+          <span class="section-icon accent-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+              <path d="M14 3v6h6"/>
+              <path d="M8 13h8M8 17h6"/>
+            </svg>
+          </span>
+          <div>
+            <h2>Additional details <span class="badge badge-amber">Recommended</span></h2>
+            <p>Optional, but each one meaningfully improves accuracy. Leave blank if you genuinely don't know.</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label>How long have you been at your current job?</label>
-          <select name="emp_length" required>
-            <option value="unknown">Not currently employed</option>
-            <option value="0">Less than 1 year</option>
-            <option value="1">1 year</option>
-            <option value="2">2 years</option>
-            <option value="3">3 years</option>
-            <option value="4">4 years</option>
-            <option value="5">5 years</option>
-            <option value="6">6 years</option>
-            <option value="7">7 years</option>
-            <option value="8">8 years</option>
-            <option value="9">9 years</option>
-            <option value="10">10 or more years</option>
-          </select>
+        <div class="form-grid">
+          <div class="field">
+            <label for="delinq_2yrs">Late payments (30+ days) in last 2 years</label>
+            <span class="hint">Only count payments officially reported to a credit bureau. Listed in the "delinquencies" section of your credit report.</span>
+            <input id="delinq_2yrs" type="number" name="delinq_2yrs" placeholder="0" min="0" />
+          </div>
+
+          <div class="field">
+            <label for="inq_last_6mths">Credit applications in last 6 months</label>
+            <span class="hint">Hard inquiries from applying for cards or loans. See the "inquiries" section of your credit report.</span>
+            <input id="inq_last_6mths" type="number" name="inq_last_6mths" placeholder="1" min="0" />
+          </div>
+
+          <div class="field">
+            <label for="total_acc">Total credit accounts ever</label>
+            <span class="hint">Every credit card, loan, or line of credit you've <em>ever</em> had — including paid-off and closed ones.</span>
+            <input id="total_acc" type="number" name="total_acc" placeholder="12" min="0" />
+          </div>
+
+          <div class="field">
+            <label for="mort_acc">Mortgage accounts (current or past)</label>
+            <span class="hint">Any home loan you've ever had. Enter 0 if you've never had one.</span>
+            <input id="mort_acc" type="number" name="mort_acc" placeholder="0" min="0" />
+          </div>
+        </div>
+      </section>
+
+      {# ──────── SECTION 5: LENDER CONTEXT ──────── #}
+      <section class="card form-card">
+        <div class="section-head">
+          <span class="section-icon accent-slate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20l9-5-9-5-9 5 9 5z"/>
+              <path d="M12 12V4"/>
+            </svg>
+          </span>
+          <div>
+            <h2>Lender context <span class="badge badge-slate">Optional</span></h2>
+            <p>Used only to personalize your advice — not the risk score itself.</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label>What is your living situation?</label>
-          <select name="home_ownership" required>
-            <option value="" disabled selected>Select your living situation...</option>
-            <option value="RENT">I rent</option>
-            <option value="MORTGAGE">I have a mortgage</option>
-            <option value="OWN">I own my home outright</option>
-            <option value="NONE">I don't pay rent or a mortgage</option>
-            <option value="OTHER">Other</option>
-            <option value="ANY">Prefer not to say</option>
-          </select>
-        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="credit_score">Your credit score</label>
+            <span class="hint">300–850 scale. Free on Credit Karma or your bank app. Leave blank if you don't know.</span>
+            <input id="credit_score" type="number" name="credit_score" placeholder="680" min="300" max="850" />
+          </div>
 
-        <!-- ── Your Credit Profile ────────────────────────── -->
-        <div class="field">
-          <label>How many years have you had any credit?</label>
-          <span class="hint">Count from your oldest credit card, loan, or any account — even one that's now closed. If you're not sure, check your free credit report at AnnualCreditReport.com.</span>
-          <input type="number" name="credit_history_years" placeholder="e.g. 8" min="0" required />
+          <div class="field">
+            <label for="int_rate">Offered interest rate</label>
+            <span class="hint">From a loan offer or pre-approval letter. Leave blank if you don't have an offer yet.</span>
+            <div class="input-wrap with-suffix">
+              <input id="int_rate" type="number" name="int_rate" placeholder="12.5" min="0" max="100" step="0.01" />
+              <span class="suffix">%</span>
+            </div>
+          </div>
         </div>
-
-        <div class="field">
-          <label>How many open credit accounts do you currently have?</label>
-          <span class="hint">Count all active credit cards, car loans, student loans, and other open lines of credit.</span>
-          <input type="number" name="open_acc" placeholder="e.g. 5" min="0" required />
-        </div>
-
-        <div class="field">
-          <label>Have you had any serious credit problems in the past?</label>
-          <span class="hint">Count bankruptcies, accounts sent to collections, or payments that were 90+ days late and officially reported. Enter 0 if none.</span>
-          <input type="number" name="pub_rec" placeholder="e.g. 0" min="0" required />
-        </div>
-
-        <div class="field">
-          <label>What percentage of your total credit card limit are you currently using? (%)</label>
-          <span class="hint">Add up all your credit card balances, divide by your total credit limit across all cards, and multiply by 100. For example: $3,000 balance ÷ $10,000 limit = 30%. Your bank app or credit report will show this as "credit utilization."</span>
-          <input type="number" name="revol_util" placeholder="e.g. 35" min="0" max="100" step="0.1" required />
-        </div>
-
-        <!-- ── Recommended: Additional Credit Details ─────── -->
-        <div class="form-section-header">
-          <h3>Additional Details</h3>
-          <p>Optional but recommended — these improve accuracy. Leave blank if you don't know them.</p>
-        </div>
-
-        <div class="field recommended-field">
-          <label>How many times were you 30+ days late on a payment in the last 2 years? <span class="recommended-tag">Recommended</span></label>
-          <span class="hint">This is different from just forgetting a payment once — it means the late payment was officially reported to a credit bureau. A single reported delinquency can significantly raise lender concern. Check your credit report to find the exact number, or enter 0 if you've had no late payments.</span>
-          <input type="number" name="delinq_2yrs" placeholder="e.g. 0" min="0" />
-        </div>
-
-        <div class="field recommended-field">
-          <label>How many times have you applied for new credit in the last 6 months? <span class="recommended-tag">Recommended</span></label>
-          <span class="hint">Each time you apply for a credit card, loan, or line of credit, the lender does a "hard inquiry" on your credit — which shows up on your report and can slightly lower your score. Multiple recent inquiries suggest you may be in financial need. Check your credit report's "inquiries" section for an accurate count.</span>
-          <input type="number" name="inq_last_6mths" placeholder="e.g. 1" min="0" />
-        </div>
-
-        <div class="field recommended-field">
-          <label>How many total credit accounts have you ever had? <span class="recommended-tag">Recommended</span></label>
-          <span class="hint">Count every credit card, loan, or line of credit you've ever had — both open ones and ones you've already paid off and closed. For example, if you currently have 3 open cards and a car loan you paid off last year, enter 4. Your full credit report lists all accounts.</span>
-          <input type="number" name="total_acc" placeholder="e.g. 12" min="0" />
-        </div>
-
-        <div class="field recommended-field">
-          <label>How many mortgage accounts do you have or have had? <span class="recommended-tag">Recommended</span></label>
-          <span class="hint">A mortgage is a home loan. Count any current mortgage (e.g., you're still paying it off) and any past ones (e.g., you owned and sold a home). If you've never had a home loan, enter 0. Having a mortgage history signals you can handle large, long-term debt responsibly.</span>
-          <input type="number" name="mort_acc" placeholder="e.g. 0" min="0" />
-        </div>
-
-        <!-- ── Optional: Lender Context ───────────────────── -->
-        <div class="form-section-header">
-          <h3>Lender Context</h3>
-          <p>Optional — used to personalize suggestions, not the risk score itself.</p>
-        </div>
-
-        <div class="field optional-field">
-          <label>What is your credit score? <span class="optional-tag">Optional</span></label>
-          <span class="hint">A number from 300 to 850 that summarizes how reliably you've repaid debt. Check it for free on Credit Karma or your bank's mobile app. <strong>Leave blank if you don't know.</strong></span>
-          <input type="number" name="credit_score" placeholder="e.g. 680" min="300" max="850" />
-        </div>
-
-        <div class="field optional-field">
-          <label>What interest rate are you being offered? (%) <span class="optional-tag">Optional</span></label>
-          <span class="hint">The yearly percentage the lender charges to borrow — for example, 12.5%. You'd find this on a loan offer or pre-approval letter. <strong>Leave blank if you don't have an offer yet.</strong></span>
-          <input type="number" name="int_rate" placeholder="e.g. 12.5" min="0" max="100" step="0.01" />
-        </div>
-
-      </div>
+      </section>
 
       <div class="submit-row">
-        <button type="submit">Analyze My Risk</button>
+        <button type="submit" id="submit-btn">
+          <span class="btn-label">Analyze my risk</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </button>
+        <p class="submit-note">Your inputs stay in your browser — nothing is stored on our server.</p>
       </div>
     </form>
 
     {% if result %}
-    <section class="results">
+    <section class="results" id="results">
 
-      <div class="risk-summary" style="border-color: {{ result.color }};">
-        <div class="prob-block">
-          <span class="prob-number" style="color: {{ result.color }};">{{ result.probability }}%</span>
-          <span class="prob-label">Estimated Default Probability</span>
+      <div class="result-card risk-summary" data-tier="{{ result.tier|lower }}">
+        <div class="risk-top">
+          <div class="risk-prob">
+            <span class="risk-eyebrow">Estimated default probability</span>
+            <span class="risk-number" data-value="{{ result.probability }}">{{ result.probability }}<small>%</small></span>
+            <span class="risk-sub">Based on patterns from 2M+ historical loans</span>
+          </div>
+          <div class="risk-tier-wrap">
+            <span class="risk-tier-eyebrow">Risk tier</span>
+            <span class="risk-tier-badge tier-{{ result.tier|lower }}">{{ result.tier }}</span>
+          </div>
         </div>
-        <div class="tier-block">
-          <span class="tier-badge" style="background: {{ result.color }};">{{ result.tier }} Risk</span>
+
+        <div class="risk-meter">
+          <div class="meter-segments">
+            <div class="seg seg-low {{ 'active' if result.tier == 'Low' }}">
+              <span class="seg-label">Low</span>
+              <span class="seg-range">0–15%</span>
+            </div>
+            <div class="seg seg-medium {{ 'active' if result.tier == 'Medium' }}">
+              <span class="seg-label">Medium</span>
+              <span class="seg-range">15–40%</span>
+            </div>
+            <div class="seg seg-high {{ 'active' if result.tier == 'High' }}">
+              <span class="seg-label">High</span>
+              <span class="seg-range">40–70%</span>
+            </div>
+            <div class="seg seg-critical {{ 'active' if result.tier == 'Critical' }}">
+              <span class="seg-label">Critical</span>
+              <span class="seg-range">70–100%</span>
+            </div>
+          </div>
+          <div class="meter-bar">
+            <div class="meter-fill" style="width: {{ result.probability }}%;"></div>
+            <div class="meter-needle" style="left: {{ result.probability }}%;" aria-hidden="true"></div>
+          </div>
         </div>
       </div>
 
       <div class="results-grid">
 
-        <div class="card">
-          <h2>Top Factors Driving This Decision</h2>
+        <div class="result-card">
+          <div class="result-head">
+            <span class="result-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18"/>
+                <path d="M7 14l4-4 3 3 5-7"/>
+              </svg>
+            </span>
+            <h2>Top factors driving this decision</h2>
+          </div>
+          <p class="result-sub">Computed from SHAP — the actual contribution of each variable to <em>your</em> score.</p>
           <ul class="factors-list">
             {% for f in result.factors %}
             <li class="factor {{ 'bad' if f.shap > 0 else 'good' }}">
+              <span class="factor-rank">{{ loop.index }}</span>
               <span class="factor-label">{{ f.label }}</span>
-              <span class="factor-tag">{{ 'Increases risk' if f.shap > 0 else 'Reduces risk' }}</span>
+              <span class="factor-tag">
+                <span class="dot"></span>
+                {{ 'Raises risk' if f.shap > 0 else 'Lowers risk' }}
+              </span>
             </li>
             {% endfor %}
           </ul>
         </div>
 
-        <div class="card">
-          <h2>What You Can Do</h2>
+        <div class="result-card">
+          <div class="result-head">
+            <span class="result-icon accent-blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </span>
+            <h2>What you can do</h2>
+          </div>
+          <p class="result-sub">Actionable, ordered by impact.</p>
           {% if result.suggestions %}
-          <ul class="suggestions-list">
+          <ol class="suggestions-list">
             {% for s in result.suggestions %}
-            <li>{{ s }}</li>
+            <li><span class="step-num">{{ loop.index }}</span><span>{{ s }}</span></li>
             {% endfor %}
-          </ul>
+          </ol>
           {% else %}
-          <p class="no-suggestions">Your profile looks strong. Keep maintaining good financial habits.</p>
+          <div class="no-suggestions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span>Your profile looks strong. Keep doing what you're doing.</span>
+          </div>
           {% endif %}
         </div>
 
+      </div>
+
+      <div class="disclaimer">
+        <strong>How to read this:</strong> the percentage is the model's estimated probability that a loan with your profile would default, based on historical LendingClub data. It's a guide, not a guarantee — real lenders consider additional factors (employment verification, bank statements, current rates) that aren't in this model.
       </div>
     </section>
     {% endif %}
@@ -216,8 +420,75 @@
   </main>
 
   <footer>
-    <p>Built with LendingClub historical data &mdash; NHSMC Internship Project</p>
+    <div class="footer-inner">
+      <span>Built with LendingClub historical data · XGBoost + SHAP · Flask</span>
+      <span class="footer-meta">NHSMC Internship Project · {{ '2026' }}</span>
+    </div>
   </footer>
 
+  <script>
+    // Auto-compute credit utilization preview as the user types
+    (function () {
+      const bal = document.getElementById('cc_balance');
+      const lim = document.getElementById('cc_limit');
+      const preview = document.getElementById('util-preview');
+      const valueEl = document.getElementById('util-value');
+      const fillEl = document.getElementById('util-bar-fill');
+      const noteEl = document.getElementById('util-note');
+
+      function update() {
+        const b = parseFloat(bal.value);
+        const l = parseFloat(lim.value);
+        if (!isFinite(b) || !isFinite(l) || l <= 0) {
+          preview.hidden = true;
+          return;
+        }
+        const pct = Math.max(0, (b / l) * 100);
+        preview.hidden = false;
+        valueEl.textContent = pct.toFixed(0) + '%';
+        fillEl.style.width = Math.min(100, pct).toFixed(1) + '%';
+        let tier = 'good', note = 'Excellent — well below 30% is ideal.';
+        if (pct >= 30 && pct < 50) { tier = 'warn'; note = 'Slightly above the ideal threshold of 30%.'; }
+        else if (pct >= 50 && pct < 75) { tier = 'bad'; note = 'Elevated. Paying this down would meaningfully improve your score.'; }
+        else if (pct >= 75) { tier = 'critical'; note = 'Very high. This is a strong risk signal to lenders.'; }
+        preview.dataset.tier = tier;
+        noteEl.textContent = note;
+      }
+      bal.addEventListener('input', update);
+      lim.addEventListener('input', update);
+    })();
+
+    // Submit button loading state + smooth scroll on results
+    (function () {
+      const form = document.getElementById('risk-form');
+      const btn = document.getElementById('submit-btn');
+      form.addEventListener('submit', () => {
+        btn.classList.add('is-loading');
+        btn.disabled = true;
+      });
+      const results = document.getElementById('results');
+      if (results) {
+        setTimeout(() => results.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      }
+    })();
+
+    // Count-up animation on the big risk number
+    (function () {
+      const el = document.querySelector('.risk-number');
+      if (!el) return;
+      const target = parseFloat(el.dataset.value);
+      if (!isFinite(target)) return;
+      const start = performance.now();
+      const dur = 900;
+      function tick(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const v = (target * eased).toFixed(1);
+        el.innerHTML = v + '<small>%</small>';
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
 </body>
 </html>

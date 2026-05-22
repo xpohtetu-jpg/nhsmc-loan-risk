@@ -71,30 +71,54 @@ def get_risk_tier(prob):
         return 'Critical', '#e74c3c'
 
 
+def _f(form, key, default=0.0):
+    """Float-parse a form field, treating empty/missing as default."""
+    v = form.get(key, '').strip()
+    try:
+        return float(v) if v else float(default)
+    except ValueError:
+        return float(default)
+
+
 def preprocess_input(form):
     row = {col: False for col in feature_columns}
 
-    row['loan_amnt'] = float(form['loan_amnt'])
-    row['annual_inc'] = float(form['annual_inc'])
-    row['emp_length'] = EMP_MAP.get(form['emp_length'], -1)
-    monthly_income = float(form['annual_inc']) / 12
-    monthly_debt = float(form['monthly_debt'])
+    row['loan_amnt'] = _f(form, 'loan_amnt')
+    row['annual_inc'] = _f(form, 'annual_inc')
+    row['emp_length'] = EMP_MAP.get(form.get('emp_length', 'unknown'), -1)
+    monthly_income = row['annual_inc'] / 12
+    monthly_debt = _f(form, 'monthly_debt')
     row['dti'] = (monthly_debt / monthly_income * 100) if monthly_income > 0 else 0
-    row['open_acc'] = float(form['open_acc'])
-    row['pub_rec'] = float(form['pub_rec'])
-    row['revol_util'] = float(form['revol_util'])
-    row['credit_history_years'] = float(form['credit_history_years'])
+    row['open_acc'] = _f(form, 'open_acc')
+    row['pub_rec'] = _f(form, 'pub_rec')
+
+    # Credit utilization: prefer auto-compute from balance + limit; fall back to direct %.
+    util_raw = form.get('revol_util', '').strip()
+    bal_raw = form.get('cc_balance', '').strip()
+    lim_raw = form.get('cc_limit', '').strip()
+    if bal_raw and lim_raw:
+        limit = float(lim_raw)
+        row['revol_util'] = (float(bal_raw) / limit * 100) if limit > 0 else 0
+    elif util_raw:
+        row['revol_util'] = float(util_raw)
+    else:
+        row['revol_util'] = feature_medians.get('revol_util', 0)
+
+    row['credit_history_years'] = _f(form, 'credit_history_years')
 
     # Optional-recommended: impute with training median if left blank
     for feat in OPTIONAL_FEATURES:
         val = form.get(feat, '').strip()
-        row[feat] = float(val) if val else feature_medians[feat]
+        try:
+            row[feat] = float(val) if val else feature_medians[feat]
+        except ValueError:
+            row[feat] = feature_medians[feat]
 
-    home_col = f"home_ownership_{form['home_ownership']}"
+    home_col = f"home_ownership_{form.get('home_ownership', '')}"
     if home_col in row:
         row[home_col] = True
 
-    purpose_col = f"purpose_{form['purpose']}"
+    purpose_col = f"purpose_{form.get('purpose', '')}"
     if purpose_col in row:
         row[purpose_col] = True
 

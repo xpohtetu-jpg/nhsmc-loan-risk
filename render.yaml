@@ -2,8 +2,9 @@ services:
   - type: web
     name: nhsmc-loan-analyzer
     runtime: python
+    plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: python app/app.py
+    startCommand: gunicorn --chdir app app:app --workers 1 --threads 2 --timeout 60 --bind 0.0.0.0:$PORT
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.0
+        value: 3.11.9
